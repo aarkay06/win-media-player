@@ -34,7 +34,7 @@
         </Border>
 
         <!-- Gallery Categories -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Style="{StaticResource {x:Null}}">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Style="{x:Null}">
             <StackPanel>
                 
                 <!-- 1. Color Palette / Brushes Showcase -->
