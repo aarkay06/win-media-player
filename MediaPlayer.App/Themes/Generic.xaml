@@ -325,4 +325,84 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- 7. Custom Modern Slider Style -->
+    <Style x:Key="SliderStyle.Modern" TargetType="Slider">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Background="{TemplateBinding Background}">
+                        <!-- Track Container -->
+                        <Border x:Name="TrackBackground"
+                                Height="4"
+                                Background="{DynamicResource SurfaceSunkenBrush}"
+                                CornerRadius="2"
+                                VerticalAlignment="Center" />
+                                
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <Button Command="Slider.DecreaseLarge">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <!-- Highlight Fill -->
+                                            <Border Height="4"
+                                                    Background="{DynamicResource AccentPrimaryBrush}"
+                                                    CornerRadius="2"
+                                                    HorizontalAlignment="Stretch" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <Button Command="Slider.IncreaseLarge">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Height="4"
+                                                    Background="Transparent"
+                                                    HorizontalAlignment="Stretch" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb x:Name="SliderThumb">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="thumbCircle"
+                                                    Width="12"
+                                                    Height="12"
+                                                    Background="{DynamicResource TextOnAccentBrush}"
+                                                    BorderBrush="{DynamicResource AccentPrimaryBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="6"
+                                                    Opacity="0"
+                                                    RenderTransformOrigin="0.5,0.5">
+                                                <Border.RenderTransform>
+                                                    <ScaleTransform ScaleX="1" ScaleY="1" />
+                                                </Border.RenderTransform>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <!-- Make Thumb visible on hover or dragging -->
+                                                <DataTrigger Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource AncestorType=Slider}}" Value="True">
+                                                    <Setter TargetName="thumbCircle" Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="thumbCircle" Property="Opacity" Value="1" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

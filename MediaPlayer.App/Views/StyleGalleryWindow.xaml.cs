@@ -4,6 +4,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using MediaPlayer.App.ViewModels;
+using MediaPlayer.Core.Playback;
 
 namespace MediaPlayer.App.Views
 {
@@ -100,6 +102,42 @@ namespace MediaPlayer.App.Views
                 
                 // Update toggle button content
                 ThemeToggleButton.Content = isDark ? "Switch to Dark Theme" : "Switch to Light Theme";
+            }
+        }
+
+        private void SimulateEmptyState_Click(object sender, RoutedEventArgs e)
+        {
+            if (QaPlayerBar.DataContext is PlayerViewModel vm)
+            {
+                vm.SetMockState(string.Empty, string.Empty, string.Empty, PlaybackState.Stopped, false, false);
+            }
+        }
+
+        private void SimulatePlayingState_Click(object sender, RoutedEventArgs e)
+        {
+            if (QaPlayerBar.DataContext is PlayerViewModel vm)
+            {
+                vm.SetMockState("Arcane - Enemy (from the series League of Legends)", "Imagine Dragons feat. JID", "", PlaybackState.Playing, false, false);
+                vm.Duration = TimeSpan.FromSeconds(209);
+                vm.CurrentPosition = TimeSpan.FromSeconds(45);
+            }
+        }
+
+        private void SimulateBufferingState_Click(object sender, RoutedEventArgs e)
+        {
+            if (QaPlayerBar.DataContext is PlayerViewModel vm)
+            {
+                vm.SetMockState("Piped Network Audio Stream", "http://example.com/stream.mp3", "", PlaybackState.Playing, true, false);
+                vm.Duration = TimeSpan.Zero;
+                vm.CurrentPosition = TimeSpan.Zero;
+            }
+        }
+
+        private void SimulateErrorState_Click(object sender, RoutedEventArgs e)
+        {
+            if (QaPlayerBar.DataContext is PlayerViewModel vm)
+            {
+                vm.SetMockState("Corrupt Video File.mkv", "DirectShow Decoder Error", "", PlaybackState.Playing, false, true);
             }
         }
     }

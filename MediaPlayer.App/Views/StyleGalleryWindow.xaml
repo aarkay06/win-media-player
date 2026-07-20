@@ -1,6 +1,7 @@
 <Window x:Class="MediaPlayer.App.Views.StyleGalleryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:MediaPlayer.App.Views"
         Title="Style Gallery &amp; Design Token QA Harness"
         Height="800" Width="1000"
         Background="{DynamicResource WindowBackgroundBrush}">
@@ -211,6 +212,28 @@
                     <TextBlock Text="5. VECTOR ICON COVERAGE LIST (Design Doc Section 5)" Style="{StaticResource Typography.Overline}" Margin="0,0,0,12"/>
                     <Border Background="{DynamicResource SurfaceBrush}" Padding="16" CornerRadius="10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
                         <WrapPanel x:Name="IconsContainer"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- 6. Player Bar View QA Harness -->
+                <StackPanel Margin="0,0,0,32">
+                    <TextBlock Text="6. PLAYER BAR VIEW QA HARNESS (Design Doc Section 9.5)" Style="{StaticResource Typography.Overline}" Margin="0,0,0,12"/>
+                    <Border Background="{DynamicResource SurfaceBrush}" Padding="16" CornerRadius="10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <!-- Simulation Controls -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <TextBlock Text="Simulate Player States:" Style="{StaticResource Typography.CaptionStrong}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <Button Content="Empty State" Style="{StaticResource ButtonStyle.Secondary}" Height="32" Click="SimulateEmptyState_Click" Margin="0,0,8,0"/>
+                                <Button Content="Playing State" Style="{StaticResource ButtonStyle.Secondary}" Height="32" Click="SimulatePlayingState_Click" Margin="0,0,8,0"/>
+                                <Button Content="Buffering State" Style="{StaticResource ButtonStyle.Secondary}" Height="32" Click="SimulateBufferingState_Click" Margin="0,0,8,0"/>
+                                <Button Content="Error State" Style="{StaticResource ButtonStyle.Secondary}" Height="32" Click="SimulateErrorState_Click"/>
+                            </StackPanel>
+                            
+                            <!-- The Player Bar View under test -->
+                            <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="{StaticResource Radius.sm}">
+                                <views:PlayerBarView x:Name="QaPlayerBar" />
+                            </Border>
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 

@@ -1,0 +1,530 @@
+<UserControl x:Class="MediaPlayer.App.Views.PlayerBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MediaPlayer.App.Views"
+             xmlns:vm="clr-namespace:MediaPlayer.App.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="72" d:DesignWidth="960"
+             Height="72"
+             Background="{DynamicResource SurfaceBrush}"
+             SizeChanged="UserControl_SizeChanged">
+    
+    <UserControl.Resources>
+        <!-- Converter to toggle Play/Pause/Spinner visibility -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        
+        <Style x:Key="TimecodeTextBlock" TargetType="TextBlock" BasedOn="{StaticResource Typography.Timecode}">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="8,0"/>
+        </Style>
+    </UserControl.Resources>
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Row: Three Zones -->
+        <Grid Grid.Row="0" Margin="16,0">
+            <Grid.ColumnDefinitions>
+                <!-- Zone 1: Now Playing -->
+                <ColumnDefinition Width="280" />
+                <!-- Zone 2: Transport Controls -->
+                <ColumnDefinition Width="*" />
+                <!-- Zone 3: Volume & Utility -->
+                <ColumnDefinition Width="200" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ZONE 1: Now Playing Info (Left) -->
+            <Grid Grid.Column="0" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Thumbnail / Album Art -->
+                <Border x:Name="ThumbnailBorder" 
+                        Width="48" Height="48" 
+                        Background="{DynamicResource SurfaceRaisedBrush}" 
+                        CornerRadius="{StaticResource Radius.sm}"
+                        ClipToBounds="True">
+                    <Grid>
+                        <!-- Fallback Music Note Glyph -->
+                        <Path x:Name="FallbackGlyph" 
+                              Data="{StaticResource IconPlaylist}" 
+                              Stroke="{DynamicResource TextTertiaryBrush}" 
+                              StrokeThickness="1.5" 
+                              Width="24" Height="24" 
+                              Stretch="Uniform" 
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        
+                        <!-- Real Thumbnail Image -->
+                        <Image x:Name="ImgThumbnail" 
+                               Source="{Binding NowPlayingItem.ThumbnailPath}" 
+                               Stretch="UniformToFill">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="Source" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+
+                        <!-- Error warning-triangle badge -->
+                        <Border x:Name="ErrorBadge" 
+                                Background="{DynamicResource ErrorBrush}" 
+                                Width="14" Height="14" 
+                                CornerRadius="7" 
+                                HorizontalAlignment="Right" VerticalAlignment="Bottom" 
+                                Margin="0,0,2,2"
+                                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                            <Path Data="{StaticResource IconWarning}" 
+                                  Stroke="{DynamicResource TextOnAccentBrush}" 
+                                  StrokeThickness="1" 
+                                  Width="8" Height="8" 
+                                  Stretch="Uniform" 
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Metadata Stack -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <TextBlock x:Name="TxtTitle" 
+                               Text="{Binding NowPlayingItem.Title, FallbackValue='No media playing'}" 
+                               TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Typography.BodyStrong}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NowPlayingItem}" Value="{x:Null}">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock x:Name="TxtSubtitle" 
+                               Text="{Binding NowPlayingItem.Subtitle}" 
+                               Style="{StaticResource Typography.Caption}" 
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Favorite/Like Button -->
+                <Button Grid.Column="2" 
+                        x:Name="BtnFavorite"
+                        VerticalAlignment="Center" 
+                        Margin="8,0,0,0"
+                        AutomationProperties.Name="Favorite">
+                    <Path x:Name="FavoriteIconPath" 
+                          Data="{StaticResource IconHeart}" 
+                          Stroke="{DynamicResource TextSecondaryBrush}" 
+                          StrokeThickness="1.5" 
+                          Width="18" Height="18" 
+                          Stretch="Uniform"/>
+                    <!-- Hover/Press Triggers handled by style, data trigger overrides icon shape/fill -->
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ButtonStyle.Icon}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                    <!-- Assume Tag holds Favorite state for manual testing or binding -->
+                                    <Setter Property="Foreground" Value="{DynamicResource LikeBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+
+            <!-- ZONE 2: Transport Controls (Center) -->
+            <StackPanel Grid.Column="1" 
+                        Orientation="Horizontal" 
+                        HorizontalAlignment="Center" 
+                        VerticalAlignment="Center">
+                
+                <!-- Previous Button -->
+                <Button Command="{Binding PreviousCommand}" 
+                        Style="{StaticResource ButtonStyle.Icon}" 
+                        Margin="0,0,16,0"
+                        AutomationProperties.Name="Previous track">
+                    <Path Data="{StaticResource IconPrev}" 
+                          Stroke="{DynamicResource TextSecondaryBrush}" 
+                          StrokeThickness="1.5" 
+                          Width="18" Height="18" 
+                          Stretch="Uniform"/>
+                </Button>
+
+                <!-- Play/Pause & Spinner Button -->
+                <Button Command="{Binding PlayPauseCommand}" 
+                        Width="36" Height="36" 
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        AutomationProperties.Name="Play or pause">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Ellipse x:Name="circle" Fill="{DynamicResource AccentGradientBrush}"/>
+                                
+                                <!-- Play icon -->
+                                <Path x:Name="playIcon" 
+                                      Data="{StaticResource IconPlay}" 
+                                      Fill="{DynamicResource TextOnAccentBrush}" 
+                                      Width="16" Height="16" 
+                                      Stretch="Uniform" 
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Margin="2,0,0,0" />
+                                
+                                <!-- Pause icon -->
+                                <Path x:Name="pauseIcon" 
+                                      Data="{StaticResource IconPause}" 
+                                      Fill="{DynamicResource TextOnAccentBrush}" 
+                                      Width="14" Height="14" 
+                                      Stretch="Uniform" 
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Visibility="Collapsed" />
+                                
+                                <!-- Buffering Spinner -->
+                                <Path x:Name="spinnerIcon" 
+                                      Data="{StaticResource IconSpeed}" 
+                                      Stroke="{DynamicResource TextOnAccentBrush}" 
+                                      StrokeThickness="2" 
+                                      Width="18" Height="18" 
+                                      Stretch="Uniform" 
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      RenderTransformOrigin="0.5,0.5"
+                                      Visibility="Collapsed">
+                                    <Path.RenderTransform>
+                                        <RotateTransform x:Name="SpinnerRotation" Angle="0"/>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <!-- Hover / Pressed visuals -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="circle" Property="Opacity" Value="0.9"/>
+                                    <Setter Property="Cursor" Value="Hand" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="circle" Property="Opacity" Value="0.8"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="circle" Property="Opacity" Value="0.4"/>
+                                    <Setter Property="Cursor" Value="Arrow" />
+                                </Trigger>
+                                <!-- Swapping Play / Pause Icon -->
+                                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                    <Setter TargetName="playIcon" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="pauseIcon" Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <!-- Spinner when Buffering -->
+                                <DataTrigger Binding="{Binding IsBuffering}" Value="True">
+                                    <Setter TargetName="playIcon" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="pauseIcon" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="spinnerIcon" Property="Visibility" Value="Visible"/>
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard x:Name="SpinnerAnimation">
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="SpinnerRotation" 
+                                                                 Storyboard.TargetProperty="Angle" 
+                                                                 From="0" To="360" Duration="0:0:0.9" 
+                                                                 RepeatBehavior="Forever" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <StopStoryboard BeginStoryboardName="SpinnerAnimation"/>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <!-- Next Button -->
+                <Button Command="{Binding NextCommand}" 
+                        Style="{StaticResource ButtonStyle.Icon}" 
+                        Margin="16,0,0,0"
+                        AutomationProperties.Name="Next track">
+                    <Path Data="{StaticResource IconNext}" 
+                          Stroke="{DynamicResource TextSecondaryBrush}" 
+                          StrokeThickness="1.5" 
+                          Width="18" Height="18" 
+                          Stretch="Uniform"/>
+                </Button>
+            </StackPanel>
+
+            <!-- ZONE 3: Volume & Utility (Right) -->
+            <StackPanel Grid.Column="2" 
+                        Orientation="Horizontal" 
+                        HorizontalAlignment="Right" 
+                        VerticalAlignment="Center">
+                
+                <!-- Shuffle Toggle -->
+                <Button Command="{Binding ToggleShuffleCommand}" 
+                        x:Name="BtnShuffle"
+                        Style="{StaticResource ButtonStyle.Icon}" 
+                        Margin="0,0,4,0"
+                        AutomationProperties.Name="Shuffle playback">
+                    <Path Data="{StaticResource IconShuffle}" 
+                          StrokeThickness="1.5" 
+                          Width="16" Height="16" 
+                          Stretch="Uniform">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsShuffleEnabled}" Value="True">
+                                        <Setter Property="Stroke" Value="{DynamicResource AccentPrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                </Button>
+
+                <!-- Repeat Toggle (3-state) -->
+                <Button Command="{Binding ToggleRepeatCommand}" 
+                        x:Name="BtnRepeat"
+                        Style="{StaticResource ButtonStyle.Icon}" 
+                        Margin="0,0,8,0"
+                        AutomationProperties.Name="Repeat cycle">
+                    <Grid>
+                        <Path Data="{StaticResource IconRepeat}" 
+                              StrokeThickness="1.5" 
+                              Width="16" Height="16" 
+                              Stretch="Uniform">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRepeatAll}" Value="True">
+                                            <Setter Property="Stroke" Value="{DynamicResource AccentPrimaryBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsRepeatOne}" Value="True">
+                                            <Setter Property="Stroke" Value="{DynamicResource AccentPrimaryBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <!-- Small "1" indicator for RepeatOne -->
+                        <Border Width="10" Height="10" 
+                                Background="{DynamicResource WindowBackgroundBrush}" 
+                                BorderBrush="{DynamicResource AccentPrimaryBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5" 
+                                HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                Margin="4,4,-4,-4">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRepeatOne}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="1" 
+                                       FontSize="7" 
+                                       FontWeight="Bold" 
+                                       Foreground="{DynamicResource AccentPrimaryBrush}" 
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                       Margin="0,-1,0,0"/>
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <!-- Audio Track / Subtitles / Settings Flyout Button -->
+                <Button x:Name="BtnSettingsFlyout" 
+                        Style="{StaticResource ButtonStyle.Icon}" 
+                        Margin="0,0,8,0"
+                        Click="BtnSettingsFlyout_Click"
+                        AutomationProperties.Name="Audio and subtitle track parameters">
+                    <Path Data="{StaticResource IconSpeed}" 
+                          Stroke="{DynamicResource TextSecondaryBrush}" 
+                          StrokeThickness="1.5" 
+                          Width="16" Height="16" 
+                          Stretch="Uniform"/>
+                </Button>
+
+                <!-- Settings Popup flyout -->
+                <Popup x:Name="SettingsPopup" 
+                       PlacementTarget="{Binding ElementName=BtnSettingsFlyout}" 
+                       Placement="Top" 
+                       StaysOpen="False" 
+                       PopupAnimation="Fade"
+                       AllowsTransparency="True">
+                    <Border Background="{DynamicResource SurfaceRaisedBrush}" 
+                            BorderBrush="{DynamicResource BorderSubtleBrush}" 
+                            BorderThickness="1" 
+                            CornerRadius="{StaticResource Radius.md}" 
+                            Padding="16"
+                            Width="260"
+                            Margin="8"
+                            Effect="{DynamicResource Elevation.overlay}">
+                        <StackPanel>
+                            <TextBlock Text="AUDIO &amp; SUBTITLES" Style="{StaticResource Typography.Overline}" Margin="0,0,0,12"/>
+
+                            <!-- Playback Speed -->
+                            <TextBlock Text="Playback Speed" Style="{StaticResource Typography.Caption}" Margin="0,0,0,4"/>
+                            <ComboBox SelectedValuePath="Tag" 
+                                      SelectedValue="{Binding PlaybackRate}" 
+                                      Height="26" Margin="0,0,0,12">
+                                <ComboBoxItem Content="0.50x" Tag="0.5"/>
+                                <ComboBoxItem Content="0.75x" Tag="0.75"/>
+                                <ComboBoxItem Content="1.00x (Normal)" Tag="1.0"/>
+                                <ComboBoxItem Content="1.25x" Tag="1.25"/>
+                                <ComboBoxItem Content="1.50x" Tag="1.5"/>
+                                <ComboBoxItem Content="2.00x" Tag="2.0"/>
+                            </ComboBox>
+
+                            <!-- Audio Track Selector -->
+                            <TextBlock Text="Audio Stream Track" Style="{StaticResource Typography.Caption}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding AvailableAudioTracks}" 
+                                      SelectedItem="{Binding SelectedAudioTrack}"
+                                      DisplayMemberPath="Name" 
+                                      Height="26" Margin="0,0,0,12">
+                                <ComboBox.Style>
+                                    <Style TargetType="ComboBox">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AvailableAudioTracks.Count}" Value="0">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ComboBox.Style>
+                            </ComboBox>
+
+                            <!-- Subtitle Track Selector -->
+                            <TextBlock Text="Subtitle Track" Style="{StaticResource Typography.Caption}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding AvailableSubtitleTracks}" 
+                                      SelectedItem="{Binding SelectedSubtitleTrack}"
+                                      DisplayMemberPath="Name" 
+                                      Height="26" Margin="0,0,0,8"/>
+
+                            <!-- Load external subtitle -->
+                            <Button Command="{Binding LoadExternalSubtitleCommand}" 
+                                    Content="Load Subtitle File (.srt)..." 
+                                    Style="{StaticResource ButtonStyle.Secondary}" 
+                                    Height="28" Margin="0,0,0,16"/>
+
+                            <Separator Background="{DynamicResource BorderSubtleBrush}" Margin="0,0,0,12"/>
+
+                            <!-- Audio/Subtitle Sync controls -->
+                            <TextBlock Text="SYNC OFFSET ADJUCT" Style="{StaticResource Typography.Overline}" Margin="0,0,0,8"/>
+
+                            <!-- Audio Sync Delay -->
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Audio Delay" Style="{StaticResource Typography.Caption}" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Command="{Binding DecrementAudioDelayCommand}" Content="-" Width="24" Height="24" Style="{StaticResource ButtonStyle.Secondary}" Tag="{StaticResource Radius.sm}"/>
+                                    <TextBlock Text="{Binding AudioDelay, StringFormat={}{0} ms}" 
+                                               Style="{StaticResource Typography.CaptionStrong}" 
+                                               Width="60" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <Button Command="{Binding IncrementAudioDelayCommand}" Content="+" Width="24" Height="24" Style="{StaticResource ButtonStyle.Secondary}" Tag="{StaticResource Radius.sm}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Subtitle Sync Delay -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Subtitle Delay" Style="{StaticResource Typography.Caption}" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Command="{Binding DecrementSubtitleDelayCommand}" Content="-" Width="24" Height="24" Style="{StaticResource ButtonStyle.Secondary}" Tag="{StaticResource Radius.sm}"/>
+                                    <TextBlock Text="{Binding SubtitleDelay, StringFormat={}{0} ms}" 
+                                               Style="{StaticResource Typography.CaptionStrong}" 
+                                               Width="60" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <Button Command="{Binding IncrementSubtitleDelayCommand}" Content="+" Width="24" Height="24" Style="{StaticResource ButtonStyle.Secondary}" Tag="{StaticResource Radius.sm}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+                <!-- Mute/Volume Icon Toggle -->
+                <Button x:Name="BtnMute"
+                        Command="{Binding ToggleMuteCommand}" 
+                        Style="{StaticResource ButtonStyle.Icon}"
+                        AutomationProperties.Name="Mute volume">
+                    <Path x:Name="VolumeIconPath" 
+                          Stroke="{DynamicResource TextSecondaryBrush}" 
+                          StrokeThickness="1.5" 
+                          Width="16" Height="16" 
+                          Stretch="Uniform">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <Setter Property="Data" Value="{StaticResource IconVolume}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                        <Setter Property="Data" Value="{StaticResource IconMute}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                </Button>
+
+                <!-- Volume Slider -->
+                <Slider x:Name="SldVolume" 
+                        Value="{Binding Volume}" 
+                        Minimum="0" Maximum="100" 
+                        Style="{StaticResource SliderStyle.Modern}" 
+                        Width="85" 
+                        VerticalAlignment="Center" 
+                        Margin="4,0,0,0"
+                        AutomationProperties.Name="Volume"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Bottom Row: Seek Bar spanning full width -->
+        <Grid Grid.Row="1" Margin="16,0,16,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Elapsed Timecode -->
+            <TextBlock x:Name="TxtElapsed" 
+                       Grid.Column="0" 
+                       Text="{Binding CurrentPosition, StringFormat={}{0:mm\\:ss}}" 
+                       Style="{StaticResource TimecodeTextBlock}"/>
+
+            <!-- Seek Slider -->
+            <Slider x:Name="SldPosition" 
+                    Grid.Column="1" 
+                    Style="{StaticResource SliderStyle.Modern}" 
+                    Minimum="0" 
+                    Maximum="{Binding Duration.TotalMilliseconds}" 
+                    Value="{Binding CurrentPosition.TotalMilliseconds, Mode=OneWay}"
+                    PreviewMouseLeftButtonDown="SldPosition_PreviewMouseLeftButtonDown"
+                    PreviewMouseLeftButtonUp="SldPosition_PreviewMouseLeftButtonUp"
+                    ValueChanged="SldPosition_ValueChanged"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Playback seek position"/>
+
+            <!-- Remaining / Total Timecode (Click to toggle) -->
+            <TextBlock x:Name="TxtTotal" 
+                       Grid.Column="2" 
+                       Text="{Binding Duration, StringFormat={}{0:mm\\:ss}}" 
+                       Style="{StaticResource TimecodeTextBlock}"
+                       MouseLeftButtonDown="TxtTotal_MouseLeftButtonDown"
+                       Cursor="Hand"
+                       ToolTip="Click to toggle Total / Remaining time"/>
+        </Grid>
+    </Grid>
+</UserControl>
