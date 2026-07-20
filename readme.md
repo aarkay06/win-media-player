@@ -30,3 +30,15 @@ A lightweight, modern Windows Media Player built with WPF, C#, .NET 8, and LibVL
 - **Responsive Adaptive Breakpoints**: Automatically collapses shuffle/repeat buttons (width < 960px) and now-playing subtitle (width < 800px) dynamically during window resizing.
 - **State QA Visualizations**: Integrated mock state triggers (Empty, Playing, Buffering, and Error states) in the Style Gallery to verify the five-state matrix.
 
+### Phase 3 — Data Layer & Library Scanning (Ready)
+- **SQLite Database Integration**: Created `Database.cs` initializing `%LocalAppData%\MediaPlayer\library.db` with schemas for `VideoItems`, `AudioItems`, `WatchedFolders`, `Playlists`, `PlaylistItems`, `PlaybackHistory`, and `Settings`.
+- **Dapper Repository Layer**: Implemented CRUD repositories (`VideoRepository`, `AudioRepository`, `WatchedFolderRepository`, `PlaylistRepository`, `PlaylistItemRepository`, `PlaybackHistoryRepository`, `SettingsRepository`) mapping to core interfaces to comply with the Dependency Inversion Principle and avoid circular dependencies.
+- **SQLite Schema Migration**: Configured a `SchemaVersion` versioning table to support future database schema updates without wiping the library.
+- **Decoupled Search Engine**: Added `SearchService` utilizing database index-optimized SQLite `LIKE` queries, scoped strictly by active media type (Audio vs Video) to prevent leakage.
+- **Metadata Tag Extraction Pipeline**: Created `LibraryScanService` utilizing a combined `LibVLC` (`Media.Parse`) and `TagLibSharp` extraction pipeline to parse track duration, codecs, video resolution, and embedded tags.
+- **Metadata Normalizer Fallbacks**: Automatically maps empty titles to filenames, missing artists to `"Unknown Artist"`, and missing albums to `"Unknown Album"`.
+- **Thumbnail Cache Service**: Created `ThumbnailService` caching embedded album art (via `TagLibSharp`), folder-level artwork (`cover.jpg`/`folder.jpg`), and video frames (via headless LibVLC snapshot extraction) into `%LocalAppData%\MediaPlayer\Thumbnails\`, invalidating cache entries if source files change.
+- **Dynamic Folder Watcher**: Implemented `FolderWatcherService` utilizing debounced (500ms) `FileSystemWatcher` instances to sync library items dynamically in the background during directory modifications.
+- **Robust Integration Testing**: Developed comprehensive `DatabaseTests.cs` executing CRUD round-trips and schema validation on a temporary SQLite database.
+
+

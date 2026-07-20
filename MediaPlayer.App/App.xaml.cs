@@ -12,6 +12,11 @@ using MediaPlayer.App.ViewModels;
 using MediaPlayer.App.Views;
 using MediaPlayer.Core.Playback;
 
+using MediaPlayer.Data;
+using MediaPlayer.Data.Repositories;
+using MediaPlayer.Core.Data;
+using MediaPlayer.Core.Library;
+
 namespace MediaPlayer.App
 {
     public partial class App : Application
@@ -44,6 +49,17 @@ namespace MediaPlayer.App
             // 4. Setup Dependency Injection
             ConfigureServices();
 
+            // Start FolderWatcherService
+            try
+            {
+                var watcherService = ServiceProvider?.GetRequiredService<IFolderWatcherService>();
+                watcherService?.StartMonitoring();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to start FolderWatcherService.");
+            }
+
             // 5. Start Named Pipe Server for secondary instances
             StartNamedPipeServer();
 
@@ -54,6 +70,16 @@ namespace MediaPlayer.App
 
         protected override void OnExit(ExitEventArgs e)
         {
+            try
+            {
+                var watcherService = ServiceProvider?.GetService<IFolderWatcherService>();
+                watcherService?.StopMonitoring();
+            }
+            catch
+            {
+                // fail safe on exit
+            }
+
             Log.Information("Application shutting down...");
             Log.CloseAndFlush();
             _mutex?.Dispose();
@@ -104,7 +130,32 @@ namespace MediaPlayer.App
         {
             var services = new ServiceCollection();
 
+            // SQLite Database initialization
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string dbDir = Path.Combine(localAppData, "MediaPlayer");
+            Directory.CreateDirectory(dbDir);
+            string dbPath = Path.Combine(dbDir, "library.db");
+            string connectionString = $"Data Source={dbPath}";
+
+            var database = new Database(connectionString);
+            database.Initialize();
+            services.AddSingleton(database);
+
+            // Register Repositories
+            services.AddSingleton<IVideoRepository, VideoRepository>();
+            services.AddSingleton<IAudioRepository, AudioRepository>();
+            services.AddSingleton<IWatchedFolderRepository, WatchedFolderRepository>();
+            services.AddSingleton<IPlaylistRepository, PlaylistRepository>();
+            services.AddSingleton<IPlaylistItemRepository, PlaylistItemRepository>();
+            services.AddSingleton<IPlaybackHistoryRepository, PlaybackHistoryRepository>();
+            services.AddSingleton<ISettingsRepository, SettingsRepository>();
+
             // Register Services
+            services.AddSingleton<IMetadataService, MetadataService>();
+            services.AddSingleton<IThumbnailService, ThumbnailService>();
+            services.AddSingleton<ILibraryScanService, LibraryScanService>();
+            services.AddSingleton<IFolderWatcherService, FolderWatcherService>();
+            services.AddSingleton<ISearchService, SearchService>();
             services.AddSingleton<IPlayerService, PlayerService>();
 
             // Register ViewModels

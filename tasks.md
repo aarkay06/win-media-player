@@ -97,36 +97,36 @@ Legend: `[ ]` not started · sub-bullets are the acceptance detail for the task 
 ## Phase 3 — Data Layer & Library Scanning
 
 ### 3.1 Database
-- [ ] `Database.cs`: schema creation for all tables in architecture Section 4.3 (`VideoItems`, `AudioItems`, `WatchedFolders`, `Playlists`, `PlaylistItems`, `PlaybackHistory`, `Settings`)
-- [ ] Migration strategy (even v1 needs a version table so future schema changes don't require a full reset)
-- [ ] Dapper repository classes per table (or per aggregate) with basic CRUD
-- [ ] Indexes: at minimum on `AudioItems.Title/Artist/Album`, `VideoItems.Title`, `PlaylistItems.PlaylistId`, `PlaybackHistory.ItemId` for the search/history queries that will run against them
-- [ ] Unit tests: schema creates cleanly on a fresh temp db file; basic CRUD round-trips per table
+- [x] `Database.cs`: schema creation for all tables in architecture Section 4.3 (`VideoItems`, `AudioItems`, `WatchedFolders`, `Playlists`, `PlaylistItems`, `PlaybackHistory`, `Settings`)
+- [x] Migration strategy (even v1 needs a version table so future schema changes don't require a full reset)
+- [x] Dapper repository classes per table (or per aggregate) with basic CRUD
+- [x] Indexes: at minimum on `AudioItems.Title/Artist/Album`, `VideoItems.Title`, `PlaylistItems.PlaylistId`, `PlaybackHistory.ItemId` for the search/history queries that will run against them
+- [x] Unit tests: schema creates cleanly on a fresh temp db file; basic CRUD round-trips per table
 
 ### 3.2 LibraryScanService
-- [ ] "Watched Folders" CRUD (add/remove, per-type Audio/Video, stored in `WatchedFolders`)
-- [ ] Initial full scan: walk folder tree, filter by extension allowlist (confirm exact list matches Design/Architecture: `.mp4, .mkv, .avi, .mov, .mp3, .flac, .wav, .m4a, .ogg` — extend as needed)
-- [ ] Call `Media.Parse(MediaParseOptions.ParseLocal)` per file, extract duration/codec/resolution/embedded tags
-- [ ] Persist parsed items into `VideoItems`/`AudioItems`
-- [ ] Incremental UI feedback during scan (drives the design doc's "Scanning… {n} files added" progress row — emit progress events the ViewModel can subscribe to)
-- [ ] Handle scan errors per-file gracefully (corrupt file, permission denied) — log and skip, never abort the whole scan
-- [ ] `FolderWatcherService`: `FileSystemWatcher` per watched folder, handle Created/Deleted/Renamed, debounce rapid-fire events (e.g., during a bulk copy), keep library in sync without a manual rescan
-- [ ] Handle a watched folder becoming unreachable (removable drive unplugged, network share down) — surface via the collapsed-duplicate-toast pattern from the design doc (9.8), don't spam
+- [x] "Watched Folders" CRUD (add/remove, per-type Audio/Video, stored in `WatchedFolders`)
+- [x] Initial full scan: walk folder tree, filter by extension allowlist (confirm exact list matches Design/Architecture: `.mp4, .mkv, .avi, .mov, .mp3, .flac, .wav, .m4a, .ogg` — extend as needed)
+- [x] Call `Media.Parse(MediaParseOptions.ParseLocal)` per file, extract duration/codec/resolution/embedded tags
+- [x] Persist parsed items into `VideoItems`/`AudioItems`
+- [x] Incremental UI feedback during scan (drives the design doc's "Scanning… {n} files added" progress row — emit progress events the ViewModel can subscribe to)
+- [x] Handle scan errors per-file gracefully (corrupt file, permission denied) — log and skip, never abort the whole scan
+- [x] `FolderWatcherService`: `FileSystemWatcher` per watched folder, handle Created/Deleted/Renamed, debounce rapid-fire events (e.g., during a bulk copy), keep library in sync without a manual rescan
+- [x] Handle a watched folder becoming unreachable (removable drive unplugged, network share down) — surface via the collapsed-duplicate-toast pattern from the design doc (9.8), don't spam
 
 ### 3.3 MetadataService & Fallback
-- [ ] Metadata gap-filling via TagLibSharp when LibVLC parse misses tags
-- [ ] "Unknown Artist" / "Unknown Album" / filename-as-title fallback logic (Design Doc Section 3.2) — implement as a single normalization function used everywhere, not duplicated per view
+- [x] Metadata gap-filling via TagLibSharp when LibVLC parse misses tags
+- [x] "Unknown Artist" / "Unknown Album" / filename-as-title fallback logic (Design Doc Section 3.2) — implement as a single normalization function used everywhere, not duplicated per view
 
 ### 3.4 ThumbnailService
-- [ ] Video: extract a representative frame via LibVLC snapshot API, cache to disk (`%LocalAppData%\...\Thumbnails`)
-- [ ] Audio: extract embedded album art via TagLibSharp, cache to disk; fallback to a folder-level `cover.jpg`/`folder.jpg` if present and no embedded art
-- [ ] Missing-art path returns a signal the UI renders as the design doc's placeholder tile (9.3), never a broken image reference
-- [ ] Thumbnail cache invalidation when source file changes/is replaced
+- [x] Video: extract a representative frame via LibVLC snapshot API, cache to disk (`%LocalAppData%\...\Thumbnails`)
+- [x] Audio: extract embedded album art via TagLibSharp, cache to disk; fallback to a folder-level `cover.jpg`/`folder.jpg` if present and no embedded art
+- [x] Missing-art path returns a signal the UI renders as the design doc's placeholder tile (9.3), never a broken image reference
+- [x] Thumbnail cache invalidation when source file changes/is replaced
 
 ### 3.5 SearchService
-- [ ] `LIKE`-based query across the active library's title/artist/album
-- [ ] Scoped strictly to the currently active library tab (Audio vs Video) — verified no cross-library leakage
-- [ ] Debounce hookup point defined for the UI layer (150ms, per design doc 9.2) — service itself should be cheap to call repeatedly
+- [x] `LIKE`-based query across the active library's title/artist/album
+- [x] Scoped strictly to the currently active library tab (Audio vs Video) — verified no cross-library leakage
+- [x] Debounce hookup point defined for the UI layer (150ms, per design doc 9.2) — service itself should be cheap to call repeatedly
 
 ---
 
