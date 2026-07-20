@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light Theme Brushes -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F7F7F9" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#F0F0F3" />
+    <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#ECECF0" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E2E2E7" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#CFCFD6" />
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#E8471F" />
+    
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF7A45" Offset="0.0" />
+        <GradientStop Color="#E8305A" Offset="1.0" />
+    </LinearGradientBrush>
+    
+    <SolidColorBrush x:Key="AccentMutedBrush" Color="#E8471F" Opacity="0.10" />
+    <SolidColorBrush x:Key="LikeBrush" Color="#E8305A" />
+    
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#17171A" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5C5C64" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#9A9AA2" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+    
+    <SolidColorBrush x:Key="SuccessBrush" Color="#1F9D6C" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#B8790A" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#D9362E" />
+    <SolidColorBrush x:Key="FocusRingBrush" Color="#0B6BCB" />
+    
+    <SolidColorBrush x:Key="ScrimBrush" Color="#000000" Opacity="0.35" />
+    
+    <LinearGradientBrush x:Key="SkeletonBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#ECECF0" Offset="0.0" />
+        <GradientStop Color="#F5F5F8" Offset="0.5" />
+        <GradientStop Color="#ECECF0" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Elevation Shadow Effects -->
+    <DropShadowEffect x:Key="Elevation.raised" ShadowDepth="1" BlurRadius="2" Color="#111114" Opacity="0.06" Direction="270" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Elevation.hover" ShadowDepth="4" BlurRadius="12" Color="#111114" Opacity="0.10" Direction="270" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Elevation.overlay" ShadowDepth="8" BlurRadius="24" Color="#111114" Opacity="0.14" Direction="270" RenderingBias="Performance" />
+    <DropShadowEffect x:Key="Elevation.modal" ShadowDepth="16" BlurRadius="48" Color="#111114" Opacity="0.18" Direction="270" RenderingBias="Performance" />
+</ResourceDictionary>

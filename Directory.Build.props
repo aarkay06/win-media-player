@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Company>Antigravity</Company>
+    <Product>Windows Media Player</Product>
+    <Version>1.0.0</Version>
+    <Authors>Antigravity</Authors>
+  </PropertyGroup>
+</Project>

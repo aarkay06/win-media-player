@@ -1,0 +1,29 @@
+## Build Outputs
+bin/
+obj/
+[Ou]tput/
+[Tt]emp/
+
+## IDE and User Files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Database & Cache Files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+Thumbnails/
+
+## Logs
+*.log
+logs/
+
+## OS Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
