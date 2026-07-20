@@ -1,0 +1,111 @@
+<UserControl x:Class="MediaPlayer.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MediaPlayer.App.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800"
+             Background="{DynamicResource WindowBackgroundBrush}">
+    
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- View title header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,24">
+            <TextBlock Text="PREFERENCES" Style="{StaticResource Typography.Overline}"/>
+            <TextBlock Text="Settings" Style="{StaticResource Typography.Display}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Configuration Stacks -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="800" HorizontalAlignment="Left" Width="750">
+                
+                <!-- 1. Audio Folders -->
+                <TextBlock Text="MUSIC LIBRARIES (WATCHED FOLDERS)" Style="{StaticResource Typography.Overline}" Margin="0,0,0,8"/>
+                <Border Background="{DynamicResource SurfaceBrush}" 
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" 
+                        BorderThickness="1" 
+                        CornerRadius="{StaticResource Radius.md}" 
+                        Padding="16" Margin="0,0,0,24"
+                        Effect="{DynamicResource Elevation.raised}">
+                    <StackPanel>
+                        <!-- List of Audio Folders -->
+                        <ItemsControl ItemsSource="{Binding AudioFolders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="0,6" Margin="0,2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Path Data="{StaticResource IconFolder}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Path}" Style="{StaticResource Typography.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <Button Grid.Column="2" Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Content="Remove" Style="{StaticResource ButtonStyle.Destructive}" Height="28" Padding="12,0" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        
+                        <Button Command="{Binding AddAudioFolderCommand}" Content="+ Add Music Folder" Style="{StaticResource ButtonStyle.Secondary}" Height="36" Margin="0,12,0,0" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Video Folders -->
+                <TextBlock Text="VIDEO LIBRARIES (WATCHED FOLDERS)" Style="{StaticResource Typography.Overline}" Margin="0,0,0,8"/>
+                <Border Background="{DynamicResource SurfaceBrush}" 
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" 
+                        BorderThickness="1" 
+                        CornerRadius="{StaticResource Radius.md}" 
+                        Padding="16" Margin="0,0,0,24"
+                        Effect="{DynamicResource Elevation.raised}">
+                    <StackPanel>
+                        <!-- List of Video Folders -->
+                        <ItemsControl ItemsSource="{Binding VideoFolders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="0,6" Margin="0,2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Path Data="{StaticResource IconFolder}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Path}" Style="{StaticResource Typography.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <Button Grid.Column="2" Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Content="Remove" Style="{StaticResource ButtonStyle.Destructive}" Height="28" Padding="12,0" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        
+                        <Button Command="{Binding AddVideoFolderCommand}" Content="+ Add Video Folder" Style="{StaticResource ButtonStyle.Secondary}" Height="36" Margin="0,12,0,0" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Diagnostics & Tools -->
+                <TextBlock Text="MAINTENANCE" Style="{StaticResource Typography.Overline}" Margin="0,0,0,8"/>
+                <Border Background="{DynamicResource SurfaceBrush}" 
+                        BorderBrush="{DynamicResource BorderSubtleBrush}" 
+                        BorderThickness="1" 
+                        CornerRadius="{StaticResource Radius.md}" 
+                        Padding="16" Margin="0,0,0,24"
+                        Effect="{DynamicResource Elevation.raised}">
+                    <StackPanel>
+                        <TextBlock Text="Manual Library Re-Scan" Style="{StaticResource Typography.BodyStrong}"/>
+                        <TextBlock Text="Forces a scan across all your watched folders immediately to synchronize missing covers, metadata tags, and new items." Style="{StaticResource Typography.Caption}" Margin="0,4,0,12"/>
+                        <Button Command="{Binding StartScanCommand}" Content="Scan Now" Style="{StaticResource ButtonStyle.Primary}" Height="36" HorizontalAlignment="Left" Width="120"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

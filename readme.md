@@ -41,4 +41,13 @@ A lightweight, modern Windows Media Player built with WPF, C#, .NET 8, and LibVL
 - **Dynamic Folder Watcher**: Implemented `FolderWatcherService` utilizing debounced (500ms) `FileSystemWatcher` instances to sync library items dynamically in the background during directory modifications.
 - **Robust Integration Testing**: Developed comprehensive `DatabaseTests.cs` executing CRUD round-trips and schema validation on a temporary SQLite database.
 
+### Phase 4 — Library UI (Ready)
+- **Active Navigation Sidebar**: Modern, responsive sidebar navigation enabling instant switching between Music, Video, Statistics, and Settings views, supporting a fully collapsed icon-only state for smaller windows.
+- **Dynamic View Modes**: Supports 4 distinct view modes (Default, Compact, Grid, and List) with proper aspect ratios (1:1 for audio album art, 16:9 for video thumbnails) and performance optimization.
+- **Interactive Card Overlays**: Elevates card elevation on hover, fading in a centered play button CTA and a 3-dot menu button.
+- **Hero Featured Banner**: Showcases the recently added favorite media item in a large-format banner with high-contrast text and a gradient scrim overlay.
+- **Library Folder Management**: Provides a dashboard to manage watched music and video folders, with indicators for background scanning and triggers for manual library refreshes.
+- **Insights Dashboard**: Displays key metric blocks (liked tracks, total library tracks, and aggregate playback streams) powered by SQLite database queries.
+- **Robust Unit Testing**: Added unit tests in `ViewTests.cs` verifying responsive padding thresholds and duration-to-timecode formatting converters.
+
 
