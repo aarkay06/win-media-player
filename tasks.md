@@ -76,21 +76,21 @@ Legend: `[ ]` not started · sub-bullets are the acceptance detail for the task 
 
 ## Phase 2 — Player Bar UI
 
-- [ ] Build `PlayerBarView.xaml` per Design Document Section 9.5 (three-zone layout: Now Playing / Transport / Volume-Utility)
-- [ ] `PlayerViewModel`: bindable `IsPlaying`, `CurrentPosition`, `Duration`, `Volume`, `PlaybackRate`, `NowPlayingItem`, commands for Play/Pause/Next/Previous/Seek/VolumeChange
-- [ ] Transport controls: previous/play-pause/next buttons wired to `PlayerService`, play-pause visually swaps icon per state (Section 5 — filled play/pause)
-- [ ] Seek bar: custom `Slider`-based or fully custom control matching the sunk-track/accent-fill/hidden-until-hover-thumb spec (9.5); drag must update `PlayerService.Seek` live, not only on release
-- [ ] Timecode display (elapsed / remaining or total) using tabular-figure formatting, updates on a throttled timer (e.g., 250ms) not every LibVLC tick
-- [ ] Volume slider + mute toggle, persists last volume to `Settings` table (wire this once `MediaPlayer.Data` exists — stub with in-memory value until Phase 3)
-- [ ] Playback speed selector (dropdown/flyout) bound to `SetRate`
-- [ ] Audio track picker (flyout listing `GetAudioTracks()`, disabled/hidden if only one track)
-- [ ] Subtitle track picker + "Load external subtitle…" file-browse action
-- [ ] Audio/subtitle sync steppers: two +/- controls, ±50ms per click, live-bound to `SetAudioDelay`/`SetSubtitleDelay`, no playback restart required — verify live while media is playing
-- [ ] Empty/no-media state (9.5): placeholder thumbnail, "No media playing" text, all transport controls in Disabled state (Section 8)
-- [ ] Error state: warning badge on thumbnail, de-emphasized title text, triggers a toast (needs Phase 3's toast component — stub the trigger for now, wire fully once toasts exist)
-- [ ] Buffering state: spinner replaces play-pause icon during network-stream buffering
-- [ ] Compact-width responsive behavior: hide subtitle first, then shuffle/repeat icons, per the breakpoint rule in 9.5
-- [ ] All five interaction states (Section 8) verified on every control in the bar via the Style Gallery harness
+- [x] Build `PlayerBarView.xaml` per Design Document Section 9.5 (three-zone layout: Now Playing / Transport / Volume-Utility)
+- [x] `PlayerViewModel`: bindable `IsPlaying`, `CurrentPosition`, `Duration`, `Volume`, `PlaybackRate`, `NowPlayingItem`, commands for Play/Pause/Next/Previous/Seek/VolumeChange
+- [x] Transport controls: previous/play-pause/next buttons wired to `PlayerService`, play-pause visually swaps icon per state (Section 5 — filled play/pause)
+- [x] Seek bar: custom `Slider`-based or fully custom control matching the sunk-track/accent-fill/hidden-until-hover-thumb spec (9.5); drag must update `PlayerService.Seek` live, not only on release
+- [x] Timecode display (elapsed / remaining or total) using tabular-figure formatting, updates on a throttled timer (e.g., 250ms) not every LibVLC tick
+- [x] Volume slider + mute toggle, persists last volume to `Settings` table (wire this once `MediaPlayer.Data` exists — stub with in-memory value until Phase 3)
+- [x] Playback speed selector (dropdown/flyout) bound to `SetRate`
+- [x] Audio track picker (flyout listing `GetAudioTracks()`, disabled/hidden if only one track)
+- [x] Subtitle track picker + "Load external subtitle…" file-browse action
+- [x] Audio/subtitle sync steppers: two +/- controls, ±50ms per click, live-bound to `SetAudioDelay`/`SetSubtitleDelay`, no playback restart required — verify live while media is playing
+- [x] Empty/no-media state (9.5): placeholder thumbnail, "No media playing" text, all transport controls in Disabled state (Section 8)
+- [x] Error state: warning badge on thumbnail, de-emphasized title text, triggers a toast (needs Phase 3's toast component — stub the trigger for now, wire fully once toasts exist)
+- [x] Buffering state: spinner replaces play-pause icon during network-stream buffering
+- [x] Compact-width responsive behavior: hide subtitle first, then shuffle/repeat icons, per the breakpoint rule in 9.5
+- [x] All five interaction states (Section 8) verified on every control in the bar via the Style Gallery harness
 
 ---
 
