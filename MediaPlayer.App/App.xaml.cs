@@ -165,6 +165,7 @@ namespace MediaPlayer.App
             services.AddSingleton<PlaylistViewModel>();
             services.AddSingleton<QueueViewModel>();
             services.AddSingleton<SettingsViewModel>();
+            services.AddSingleton<StatisticsViewModel>();
 
             // Build Provider
             ServiceProvider = services.BuildServiceProvider();
