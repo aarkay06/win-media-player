@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using MediaPlayer.App.ViewModels;
 using MediaPlayer.App.Views;
+using MediaPlayer.Core.Playback;
 
 namespace MediaPlayer.App
 {
@@ -102,6 +103,9 @@ namespace MediaPlayer.App
         private void ConfigureServices()
         {
             var services = new ServiceCollection();
+
+            // Register Services
+            services.AddSingleton<IPlayerService, PlayerService>();
 
             // Register ViewModels
             services.AddSingleton<ShellViewModel>();

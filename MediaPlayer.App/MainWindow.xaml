@@ -1,12 +1,203 @@
-﻿<Window x:Class="MediaPlayer.App.MainWindow"
+<Window x:Class="MediaPlayer.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MediaPlayer.App"
+        xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Playback Core Smoke Test Dashboard" Height="768" Width="1024"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
+        <!-- Video Surface -->
+        <Border Grid.Row="0" Background="Black" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+            <vlc:VideoView x:Name="VideoView" />
+        </Border>
+
+        <!-- Dashboard panel -->
+        <ScrollViewer Grid.Row="1" Background="{DynamicResource SurfaceBrush}" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Column: Transport, File Source, Seek, Volume, Speed -->
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <TextBlock Text="MEDIA SOURCE &amp; TRANSPORT" FontWeight="Bold" Foreground="{DynamicResource AccentPrimaryBrush}" FontSize="12" Margin="0,0,0,8"/>
+                    
+                    <!-- File input -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtFilePath" Height="28" VerticalContentAlignment="Center" Background="{DynamicResource SurfaceSunkenBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" Padding="4,0" Text="Select local media file..."/>
+                        <Button Grid.Column="1" Content="Browse..." Click="BtnBrowseFile_Click" Width="70" Margin="4,0,0,0" Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"/>
+                    </Grid>
+
+                    <!-- URL input -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtStreamUrl" Height="28" VerticalContentAlignment="Center" Background="{DynamicResource SurfaceSunkenBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" Padding="4,0" Text="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"/>
+                        <Button Grid.Column="1" Content="Play URL" Click="BtnPlayUrl_Click" Width="70" Margin="4,0,0,0" Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"/>
+                    </Grid>
+
+                    <!-- Control Buttons -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="Play" Click="BtnPlay_Click" Width="60" Margin="0,0,4,0"/>
+                        <Button Content="Pause" Click="BtnPause_Click" Width="60" Margin="0,0,4,0"/>
+                        <Button Content="Stop" Click="BtnStop_Click" Width="60" Margin="0,0,4,0"/>
+                        <Button Content="Resume" Click="BtnResume_Click" Width="65" Margin="0,0,0,0"/>
+                    </StackPanel>
+
+                    <!-- Seek slider -->
+                    <TextBlock Text="Seek / Position" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="SldPosition" Minimum="0" Maximum="100" ValueChanged="SldPosition_ValueChanged" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtTimecode" Grid.Column="1" Text="00:00:00 / 00:00:00" FontFamily="Inter" VerticalAlignment="Center" FontSize="11"/>
+                    </Grid>
+
+                    <!-- Volume and Speed -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Volume -->
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Volume" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="SldVolume" Minimum="0" Maximum="100" Value="80" ValueChanged="SldVolume_ValueChanged" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Value, ElementName=SldVolume, StringFormat={}{0:0}%}" FontSize="11" Margin="4,0,0,0" Width="28" TextAlignment="Right"/>
+                            </Grid>
+                        </StackPanel>
+                        <!-- Speed -->
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                            <TextBlock Text="Playback Speed" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                            <ComboBox x:Name="CboSpeed" SelectedIndex="2" SelectionChanged="CboSpeed_SelectionChanged" Height="24">
+                                <ComboBoxItem Content="0.5x" Tag="0.5"/>
+                                <ComboBoxItem Content="0.75x" Tag="0.75"/>
+                                <ComboBoxItem Content="1.0x" Tag="1.0"/>
+                                <ComboBoxItem Content="1.25x" Tag="1.25"/>
+                                <ComboBoxItem Content="1.5x" Tag="1.5"/>
+                                <ComboBoxItem Content="2.0x" Tag="2.0"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Right Column: Track Sync, Status, Delays, External Subtitles -->
+                <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                    <TextBlock Text="SYNCHRONIZATION &amp; TRACKS" FontWeight="Bold" Foreground="{DynamicResource AccentPrimaryBrush}" FontSize="12" Margin="0,0,0,8"/>
+                    
+                    <!-- Audio and Subtitle Tracks -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Audio Tracks -->
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Audio Track" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                            <ComboBox x:Name="CboAudioTracks" SelectionChanged="CboAudioTracks_SelectionChanged" Height="24"/>
+                        </StackPanel>
+                        <!-- Subtitle Tracks -->
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                            <TextBlock Text="Subtitle Track" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                            <ComboBox x:Name="CboSubtitleTracks" SelectionChanged="CboSubtitleTracks_SelectionChanged" Height="24"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Load External Subtitle and Delays -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="Load External Subtitle File (.srt)" Click="BtnLoadSub_Click" Height="28"/>
+                        <TextBlock Grid.Column="1" x:Name="TxtExternalSubLoaded" Text="No ext subtitles loaded" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                    </Grid>
+
+                    <!-- Sync steppers -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Audio sync delay -->
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Audio Sync Delay (ms)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Content="-" Click="BtnAudioDelayDec_Click" Width="30" Height="24"/>
+                                <TextBlock x:Name="TxtAudioDelay" Text="0 ms" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="1" FontWeight="Bold"/>
+                                <Button Content="+" Click="BtnAudioDelayInc_Click" Width="30" Height="24" Grid.Column="2"/>
+                            </Grid>
+                        </StackPanel>
+                        <!-- Subtitle sync delay -->
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                            <TextBlock Text="Subtitle Sync Delay (ms)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,2"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Content="-" Click="BtnSubDelayDec_Click" Width="30" Height="24"/>
+                                <TextBlock x:Name="TxtSubDelay" Text="0 ms" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="1" FontWeight="Bold"/>
+                                <Button Content="+" Click="BtnSubDelayInc_Click" Width="30" Height="24" Grid.Column="2"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Playback Status Info -->
+                    <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="{DynamicResource Radius.sm}" Padding="8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBlock Text="State: " Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"/>
+                            <TextBlock x:Name="TxtState" Text="Stopped" Grid.Column="1" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            
+                            <TextBlock Text="Format: " Grid.Column="2" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="12,0,0,0"/>
+                            <TextBlock x:Name="TxtFormat" Text="Unknown" Grid.Column="3" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                            <TextBlock Text="Errors: " Grid.Row="1" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="TxtErrors" Text="None" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" FontSize="11" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
     </Grid>
 </Window>

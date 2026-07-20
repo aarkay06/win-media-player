@@ -13,3 +13,11 @@ A lightweight, modern Windows Media Player built with WPF, C#, .NET 8, and LibVL
 - **Single-Instance Enforcement**: Restricts application to a single active window. Launches from secondary instances route file path arguments to the primary instance using **Named Pipes** and exit immediately.
 - **Rolling File Logs**: Daily rolling logs configured via Serilog writing to `%LocalAppData%\MediaPlayer\Logs\`.
 - **Global Error Handling**: Centralized exception tracking on UI and AppDomain threads, displaying stylized crash notifications and logging debug output before closing.
+
+### Phase 1 — Playback Core (Ready)
+- **PlayerService Wrapper**: Created `PlayerService` wrapping LibVLC, supporting play, pause, stop, resume, seek, and playback rate adjustments.
+- **Sync Correction**: Added Audio and Subtitle Delay correction (in milliseconds, translated to native microseconds), persisted in-memory to survive LibVLC track/media reset events.
+- **Track & Subtitle Controls**: Supported dynamic audio/subtitle track querying and switching, along with external subtitle loading (`.srt` / `.ass`).
+- **Structured Errors**: Raised `PlaybackException` carrying the recent native LibVLC error log buffer for diagnostics.
+- **Verification Dashboard**: Modified `MainWindow` to house `VideoView` and a manual playback debug panel to test performance and controls.
+

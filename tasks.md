@@ -53,24 +53,24 @@ Legend: `[ ]` not started · sub-bullets are the acceptance detail for the task 
 ## Phase 1 — Playback Core
 
 ### 1.1 PlayerService
-- [ ] Implement `PlayerService` wrapping a single `LibVLC` + `MediaPlayer` instance
-- [ ] `Play(path|url)`, `Pause()`, `Stop()`, `Resume()`, `Seek(TimeSpan)`
-- [ ] `SetRate(float)` — expose valid range (e.g., 0.5x–2x) as a constant consumed by the UI speed-selector later
-- [ ] `GetAudioTracks()` / `SetAudioTrack(id)`
-- [ ] `GetSubtitleTracks()` / `SetSubtitleTrack(id)` / `LoadExternalSubtitle(path)`
-- [ ] `SetAudioDelay(ms)` / `SetSubtitleDelay(ms)`
-- [ ] `OpenNetworkStream(url)`
-- [ ] Expose playback events: `PositionChanged`, `DurationChanged`, `StateChanged` (Playing/Paused/Stopped/Buffering/Ended/Error), `EndReached`
-- [ ] Error surface: wrap LibVLC error callbacks into a typed `PlaybackException` with enough detail to drive the design doc's error-badge state (Section 9.5)
-- [ ] Dispose/cleanup path verified (no LibVLC handle leaks on repeated play/stop cycles — test with a long-running loop)
+- [x] Implement `PlayerService` wrapping a single `LibVLC` + `MediaPlayer` instance
+- [x] `Play(path|url)`, `Pause()`, `Stop()`, `Resume()`, `Seek(TimeSpan)`
+- [x] `SetRate(float)` — expose valid range (e.g., 0.5x–2x) as a constant consumed by the UI speed-selector later
+- [x] `GetAudioTracks()` / `SetAudioTrack(id)`
+- [x] `GetSubtitleTracks()` / `SetSubtitleTrack(id)` / `LoadExternalSubtitle(path)`
+- [x] `SetAudioDelay(ms)` / `SetSubtitleDelay(ms)`
+- [x] `OpenNetworkStream(url)`
+- [x] Expose playback events: `PositionChanged`, `DurationChanged`, `StateChanged` (Playing/Paused/Stopped/Buffering/Ended/Error), `EndReached`
+- [x] Error surface: wrap LibVLC error callbacks into a typed `PlaybackException` with enough detail to drive the design doc's error-badge state (Section 9.5)
+- [x] Dispose/cleanup path verified (no LibVLC handle leaks on repeated play/stop cycles — test with a long-running loop)
 
 ### 1.2 Video Surface
-- [ ] Host `LibVLCSharp.WPF.VideoView` in a minimal test window, confirm hardware-accelerated render path works
-- [ ] Confirm resizing the host window doesn't tear/flicker the video surface
-- [ ] Confirm audio-only files play correctly through the same pipeline without requiring a visible video surface
+- [x] Host `LibVLCSharp.WPF.VideoView` in a minimal test window, confirm hardware-accelerated render path works
+- [x] Confirm resizing the host window doesn't tear/flicker the video surface
+- [x] Confirm audio-only files play correctly through the same pipeline without requiring a visible video surface
 
 ### 1.3 Manual Smoke Test
-- [ ] Hardcode a single local file path, play it end-to-end from app launch to completion with no UI beyond a console/basic window — proves the native pipeline works before any UI is built on top of it
+- [x] Hardcode a single local file path, play it end-to-end from app launch to completion with no UI beyond a console/basic window — proves the native pipeline works before any UI is built on top of it
 
 ---
 
