@@ -104,7 +104,7 @@
         <Setter Property="FontFamily" Value="{StaticResource InterFont}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Typography.NumeralStyle" Value="Tabular" /> <!-- Enforces Tabular Figures -->
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" /> <!-- Enforces Tabular Figures -->
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
 
