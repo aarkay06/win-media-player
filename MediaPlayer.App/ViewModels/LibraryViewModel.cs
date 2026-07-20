@@ -57,6 +57,14 @@ namespace MediaPlayer.App.ViewModels
         [ObservableProperty]
         private bool _hasHero;
 
+        [ObservableProperty]
+        private int _selectedCount;
+
+        [ObservableProperty]
+        private bool _isSelectionActive;
+
+        public List<object> SelectedItems { get; } = new();
+
         public ObservableCollection<AudioItem> FilteredAudioItems { get; } = new();
         public ObservableCollection<VideoItem> FilteredVideoItems { get; } = new();
 
@@ -94,6 +102,9 @@ namespace MediaPlayer.App.ViewModels
         public IRelayCommand CycleViewModeCommand { get; }
         public IRelayCommand<object> PlayItemCommand { get; }
         public IRelayCommand AddWatchedFolderCommand { get; }
+        public IRelayCommand PlaySelectedCommand { get; }
+        public IRelayCommand DeleteSelectedCommand { get; }
+        public IRelayCommand ClearSelectionCommand { get; }
 
         public LibraryViewModel(
             IAudioRepository audioRepository,
@@ -115,6 +126,9 @@ namespace MediaPlayer.App.ViewModels
             CycleViewModeCommand = new RelayCommand(ExecuteCycleViewMode);
             PlayItemCommand = new RelayCommand<object>(ExecutePlayItem);
             AddWatchedFolderCommand = new RelayCommand(ExecuteAddWatchedFolder);
+            PlaySelectedCommand = new RelayCommand(ExecutePlaySelected);
+            DeleteSelectedCommand = new RelayCommand(ExecuteDeleteSelected);
+            ClearSelectionCommand = new RelayCommand(ExecuteClearSelection);
 
             // Load saved settings
             AudioViewMode = _settingsRepository.Get("ViewMode_Audio", "Default");
@@ -272,6 +286,52 @@ namespace MediaPlayer.App.ViewModels
         {
             _videoRepository.Delete(item.Id);
             LoadLibrary();
+        }
+
+        public event EventHandler? RequestClearSelection;
+
+        private void ExecuteClearSelection()
+        {
+            SelectedItems.Clear();
+            SelectedCount = 0;
+            IsSelectionActive = false;
+            RequestClearSelection?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void ExecutePlaySelected()
+        {
+            if (!SelectedItems.Any()) return;
+            var first = SelectedItems.First();
+            ExecutePlayItem(first);
+        }
+
+        private void ExecuteDeleteSelected()
+        {
+            if (!SelectedItems.Any()) return;
+
+            var result = MessageBox.Show(
+                $"Are you sure you want to delete the {SelectedCount} selected items from your library?",
+                "Confirm Delete",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                var itemsToDelete = SelectedItems.ToList();
+                foreach (var item in itemsToDelete)
+                {
+                    if (item is AudioItem audioItem)
+                    {
+                        _audioRepository.Delete(audioItem.Id);
+                    }
+                    else if (item is VideoItem videoItem)
+                    {
+                        _videoRepository.Delete(videoItem.Id);
+                    }
+                }
+                ExecuteClearSelection();
+                LoadLibrary();
+            }
         }
     }
 }

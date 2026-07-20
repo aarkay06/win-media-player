@@ -207,11 +207,12 @@
     </UserControl.Resources>
 
     <Grid>
-        <!-- Top Toolbar with view toggle and scan progress -->
+        <!-- Top Toolbar, content, and action bar -->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Scan progress / Notification -->
             <RowDefinition Height="Auto"/> <!-- Toolbar (ViewMode cycle, etc.) -->
             <RowDefinition Height="*"/>    <!-- Scrollable content area -->
+            <RowDefinition Height="Auto"/> <!-- Contextual Selection Action Bar -->
         </Grid.RowDefinitions>
 
         <!-- 1. Scan Progress Row -->
@@ -325,12 +326,16 @@
 
                         <!-- 3.2 Dynamic ListBox views for viewmodes -->
                         <!-- DEFAULT GRID VIEW -->
-                        <ListBox ItemsSource="{Binding FilteredAudioItems}" 
-                                 ItemTemplate="{StaticResource AudioDefaultTemplate}"
-                                 MouseDoubleClick="ListBox_MouseDoubleClick"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                 BorderThickness="0" Background="Transparent" Padding="0">
+                         <ListBox x:Name="ListBoxDefault"
+                                  ItemsSource="{Binding FilteredAudioItems}" 
+                                  ItemTemplate="{StaticResource AudioDefaultTemplate}"
+                                  MouseDoubleClick="ListBox_MouseDoubleClick"
+                                  SelectionMode="Extended"
+                                  SelectionChanged="ListBox_SelectionChanged"
+                                  MouseRightButtonUp="ListBox_MouseRightButtonUp"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  BorderThickness="0" Background="Transparent" Padding="0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel ItemWidth="184" ItemHeight="248"/>
@@ -361,12 +366,16 @@
                         </ListBox>
 
                         <!-- COMPACT GRID VIEW -->
-                        <ListBox ItemsSource="{Binding FilteredAudioItems}" 
-                                 ItemTemplate="{StaticResource AudioCompactTemplate}"
-                                 MouseDoubleClick="ListBox_MouseDoubleClick"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                 BorderThickness="0" Background="Transparent" Padding="0">
+                         <ListBox x:Name="ListBoxCompact"
+                                  ItemsSource="{Binding FilteredAudioItems}" 
+                                  ItemTemplate="{StaticResource AudioCompactTemplate}"
+                                  MouseDoubleClick="ListBox_MouseDoubleClick"
+                                  SelectionMode="Extended"
+                                  SelectionChanged="ListBox_SelectionChanged"
+                                  MouseRightButtonUp="ListBox_MouseRightButtonUp"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  BorderThickness="0" Background="Transparent" Padding="0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel ItemWidth="116" ItemHeight="156"/>
@@ -397,12 +406,16 @@
                         </ListBox>
 
                         <!-- GRID VIEW (Large art) -->
-                        <ListBox ItemsSource="{Binding FilteredAudioItems}" 
-                                 ItemTemplate="{StaticResource AudioGridTemplate}"
-                                 MouseDoubleClick="ListBox_MouseDoubleClick"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                 BorderThickness="0" Background="Transparent" Padding="0">
+                         <ListBox x:Name="ListBoxGrid"
+                                  ItemsSource="{Binding FilteredAudioItems}" 
+                                  ItemTemplate="{StaticResource AudioGridTemplate}"
+                                  MouseDoubleClick="ListBox_MouseDoubleClick"
+                                  SelectionMode="Extended"
+                                  SelectionChanged="ListBox_SelectionChanged"
+                                  MouseRightButtonUp="ListBox_MouseRightButtonUp"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  BorderThickness="0" Background="Transparent" Padding="0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel ItemWidth="248" ItemHeight="248"/>
@@ -433,12 +446,16 @@
                         </ListBox>
 
                         <!-- LIST VIEW -->
-                        <ListBox ItemsSource="{Binding FilteredAudioItems}" 
-                                 ItemContainerStyle="{StaticResource AudioListViewItemStyle}"
-                                 MouseDoubleClick="ListBox_MouseDoubleClick"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                 BorderThickness="0" Background="Transparent" Padding="0">
+                         <ListBox x:Name="ListBoxList"
+                                  ItemsSource="{Binding FilteredAudioItems}" 
+                                  ItemContainerStyle="{StaticResource AudioListViewItemStyle}"
+                                  MouseDoubleClick="ListBox_MouseDoubleClick"
+                                  SelectionMode="Extended"
+                                  SelectionChanged="ListBox_SelectionChanged"
+                                  MouseRightButtonUp="ListBox_MouseRightButtonUp"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  BorderThickness="0" Background="Transparent" Padding="0">
                             <ListBox.Style>
                                 <Style TargetType="ListBox">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -473,6 +490,34 @@
                     <Button Command="{Binding AddWatchedFolderCommand}" Content="Add Watched Folder" Style="{StaticResource ButtonStyle.Primary}" Tag="{StaticResource Radius.pill}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Grid>
-        </Grid>
-    </Grid>
-</UserControl>
+         </Grid>
+ 
+         <!-- 4. Contextual Selection Action Bar -->
+         <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="24,16" Visibility="{Binding IsSelectionActive, Converter={StaticResource BoolToVis}}">
+             <Grid>
+                 <Grid.ColumnDefinitions>
+                     <ColumnDefinition Width="*"/>
+                     <ColumnDefinition Width="Auto"/>
+                 </Grid.ColumnDefinitions>
+                 
+                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                     <TextBlock Text="{Binding SelectedCount}" Style="{StaticResource Typography.H2}" Foreground="{DynamicResource AccentPrimaryBrush}" VerticalAlignment="Center"/>
+                     <TextBlock Text=" items selected" Style="{StaticResource Typography.BodyStrong}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                 </StackPanel>
+ 
+                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                     <Button Command="{Binding PlaySelectedCommand}" Content="Play" Style="{StaticResource ButtonStyle.Primary}" Height="36" Padding="20,0" Margin="0,0,8,0" Tag="{StaticResource Radius.pill}"/>
+                     <Button Click="BtnAddToPlaylist_Click" Content="Add to Playlist..." Style="{StaticResource ButtonStyle.Secondary}" Height="36" Padding="16,0" Margin="0,0,8,0"/>
+                     <Button Command="{Binding DeleteSelectedCommand}" Content="Delete" Style="{StaticResource ButtonStyle.Destructive}" Height="36" Padding="16,0" Margin="0,0,16,0"/>
+                     <Button Command="{Binding ClearSelectionCommand}" Style="{StaticResource ButtonStyle.Icon}" Width="36" Height="36" ToolTip="Cancel Selection">
+                         <Path Data="{StaticResource IconPlus}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.5" Width="16" Height="16" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                             <Path.RenderTransform>
+                                 <RotateTransform Angle="45"/>
+                             </Path.RenderTransform>
+                         </Path>
+                     </Button>
+                 </StackPanel>
+             </Grid>
+         </Border>
+     </Grid>
+ </UserControl>

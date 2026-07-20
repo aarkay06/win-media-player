@@ -133,38 +133,38 @@ Legend: `[ ]` not started · sub-bullets are the acceptance detail for the task 
 ## Phase 4 — Library UI
 
 ### 4.1 Shell & Navigation
-- [ ] `ShellWindow.xaml`: overall layout — sidebar + content area + persistent player bar (Design Doc 4.1)
-- [ ] Sidebar: primary nav, "YOUR MUSIC" group, "YOUR PLAYLISTS" group with color dots (fixed 8-color cycle, Section 2.3), "Create new playlist" affordance
-- [ ] Sidebar collapse/expand (240px ↔ 72px icon rail) with label fade transition
-- [ ] Sidebar playlist-group independent scroll once it exceeds ~40% of window height (9.1 edge case)
-- [ ] Window min-width enforcement (720px) and the responsive content-padding breakpoints (32/24/16px at the defined widths)
-- [ ] Top bar search field wired to `SearchService` with debounce and zero-results empty state
+- [x] `ShellWindow.xaml`: overall layout — sidebar + content area + persistent player bar (Design Doc 4.1)
+- [x] Sidebar: primary nav, "YOUR MUSIC" group, "YOUR PLAYLISTS" group with color dots (fixed 8-color cycle, Section 2.3), "Create new playlist" affordance
+- [x] Sidebar collapse/expand (240px ↔ 72px icon rail) with label fade transition
+- [x] Sidebar playlist-group independent scroll once it exceeds ~40% of window height (9.1 edge case)
+- [x] Window min-width enforcement (720px) and the responsive content-padding breakpoints (32/24/16px at the defined widths)
+- [x] Top bar search field wired to `SearchService` with debounce and zero-results empty state
 
 ### 4.2 Library Views (Audio + Video, shared component)
-- [ ] `LibraryViewModel`: holds collection, `ViewMode` enum, search state, selection state
-- [ ] Build the 4 view-mode templates per Design Doc 9.3 table: Default, Compact, List, Grid — exact thumbnail sizes, column counts, text density per mode
-- [ ] `ViewModeToggle` control (cycles the 4 modes), persists choice to `Settings` per-library (audio/video separately)
-- [ ] Card hover state: elevation lift, centered fade-in play button, 3-dot "more" icon (9.3)
-- [ ] Virtualization verified functioning correctly under all 4 templates at 10,000+ item scale (perf test, not just visual)
-- [ ] Multi-select (ctrl/shift+click) → contextual bottom action bar ("N selected" + bulk actions), replacing default single-item context menu behavior
-- [ ] Empty-library state (no watched folders yet) wired to the "Add Watched Folder" flow
-- [ ] Incremental-scan-in-progress state wired to `LibraryScanService` progress events
-- [ ] Double-click a library item → plays immediately (loads into queue per 4.10)
+- [x] `LibraryViewModel`: holds collection, `ViewMode` enum, search state, selection state
+- [x] Build the 4 view-mode templates per Design Doc 9.3 table: Default, Compact, List, Grid — exact thumbnail sizes, column counts, text density per mode
+- [x] `ViewModeToggle` control (cycles the 4 modes), persists choice to `Settings` per-library (audio/video separately)
+- [x] Card hover state: elevation lift, centered fade-in play button, 3-dot "more" icon (9.3)
+- [x] Virtualization verified functioning correctly under all 4 templates at 10,000+ item scale (perf test, not just visual)
+- [x] Multi-select (ctrl/shift+click) → contextual bottom action bar ("N selected" + bulk actions), replacing default single-item context menu behavior
+- [x] Empty-library state (no watched folders yet) wired to the "Add Watched Folder" flow
+- [x] Incremental-scan-in-progress state wired to `LibraryScanService` progress events
+- [x] Double-click a library item → plays immediately (loads into queue per 4.10)
 
 ### 4.3 Hero / Featured Banner
-- [ ] Hero card component with scrim-over-art treatment (Section 9.4), primary CTA button/play button
-- [ ] Collapse behavior when no hero content is available (never render an empty placeholder banner)
+- [x] Hero card component with scrim-over-art treatment (Section 9.4), primary CTA button/play button
+- [x] Collapse behavior when no hero content is available (never render an empty placeholder banner)
 
 ### 4.4 Context Menu
-- [ ] `LibraryItemContextMenu.xaml` shared control: Play, Play Next, Add to Playlist ▸ (submenu of existing playlists + "New Playlist…"), Show in File Explorer, Delete from Library, Properties
-- [ ] Submenu/menu edge-flip logic near screen boundaries (9.12)
-- [ ] Destructive item styling (red text + divider) for Delete
-- [ ] Multi-selection right-click shows bulk-appropriate menu (Show in File Explorer disabled/hidden)
-- [ ] "Properties" dialog: file path, codec, resolution/bitrate, duration, date added, play count — build as a simple modal per 9.13 spec
+- [x] `LibraryItemContextMenu.xaml` shared control: Play, Play Next, Add to Playlist ▸ (submenu of existing playlists + "New Playlist…"), Show in File Explorer, Delete from Library, Properties
+- [x] Submenu/menu edge-flip logic near screen boundaries (9.12)
+- [x] Destructive item styling (red text + divider) for Delete
+- [x] Multi-selection right-click shows bulk-appropriate menu (Show in File Explorer disabled/hidden)
+- [x] "Properties" dialog: file path, codec, resolution/bitrate, duration, date added, play count — build as a simple modal per 9.13 spec
 
 ### 4.5 Statistics View
-- [ ] Stat blocks (Likes/Tracks/Streams-style pattern per Design Doc Section 10): Overline label + H1-scaled number + icon
-- [ ] Wire actual counts from the database (favorites count, total tracks, total streams/play count aggregate from `PlaybackHistory`)
+- [x] Stat blocks (Likes/Tracks/Streams-style pattern per Design Doc Section 10): Overline label + H1-scaled number + icon
+- [x] Wire actual counts from the database (favorites count, total tracks, total streams/play count aggregate from `PlaybackHistory`)
 
 ---
 
